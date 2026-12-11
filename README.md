@@ -10,6 +10,10 @@ see the whole app working in ten seconds.
 
 **Live app:** https://mohamedadel50.github.io/car-health-diagnostics/
 
+## Screenshots
+
+Six screenshots of the live app, desktop and phone width: [open the gallery](https://mohamedadel50.github.io/car-health-diagnostics/screenshots.html)
+
 ## What it does
 
 - **Live data** - engine RPM, coolant temperature, vehicle speed, battery voltage, intake air
