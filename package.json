@@ -1,0 +1,10 @@
+{
+  "name": "car-health-diagnostics",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-based OBD-II car health app for ELM327 adapters, with a built-in simulator.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
