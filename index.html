@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Car Health - OBD-II diagnostics</title>
+<meta name="description" content="Read fault codes and live engine data from an ELM327 OBD-II adapter, understand what each code means, and save a report. Works with a built-in simulator.">
+<meta name="theme-color" content="#0a1120">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="2" y="2" width="44" height="44" rx="12" fill="#0f1a2b" stroke="#24374f"/>
+      <path d="M12 28l3.2-7.4A3 3 0 0 1 18 18.8h12a3 3 0 0 1 2.8 1.8L36 28" fill="none" stroke="#2dd4bf" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M10 28h28v4.4a1.6 1.6 0 0 1-1.6 1.6h-1.8a1.6 1.6 0 0 1-1.6-1.6V31H15v1.4a1.6 1.6 0 0 1-1.6 1.6h-1.8A1.6 1.6 0 0 1 10 32.4V28z" fill="#2dd4bf" opacity="0.85"/>
+      <circle cx="16.5" cy="33.4" r="1.5" fill="#0a1120"/>
+      <circle cx="31.5" cy="33.4" r="1.5" fill="#0a1120"/>
+    </svg>
+    <div>
+      <h1>Car Health</h1>
+      <p>OBD-II diagnostics</p>
+    </div>
+  </div>
+  <span class="pill" id="status-pill"><i></i><span id="status-text">Not connected</span></span>
+</header>
+
+<main>
+
+  <section class="screen is-active" id="screen-connect">
+    <h2>Read your car</h2>
+    <p class="lede">This app reads the fault codes and live engine data from your car through an ELM327 OBD-II adapter. You can try everything first without an adapter.</p>
+
+    <div class="card">
+      <button class="btn btn--primary" id="btn-sim">Start the simulator</button>
+      <button class="btn" id="btn-ble">Connect a Bluetooth adapter</button>
+      <p class="note" id="ble-note">Bluetooth needs Chrome or Edge on Android, or Chrome on a computer. iPhone browsers cannot talk to a Bluetooth adapter yet.</p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">What the simulator shows</h2>
+      <ul class="facts">
+        <li>A running engine: RPM, coolant, speed, battery voltage, intake temperature and throttle.</li>
+        <li>Two stored fault codes and one pending code, decoded into plain English with what to do next.</li>
+        <li>A full report you can print, save as PDF or share.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">Before you buy an adapter</h2>
+      <ul class="facts">
+        <li><strong>Bluetooth Low Energy (BLE) only.</strong> Most cheap ELM327 units are Bluetooth Classic and will not appear in a browser.</li>
+        <li>Adapters known to work in a browser: vLinker MC+ and MC-V2, OBDLink CX and MX, Vgate iCar Pro BLE 4.0, VEEPEAK BLE.</li>
+        <li>Your car must be OBD-II: petrol from about 2001, diesel from about 2004 in Europe, 1996 and later in the US.</li>
+      </ul>
+    </div>
+
+    <button class="btn btn--ghost" id="btn-install" hidden>Install on this phone</button>
+  </section>
+
+  <section class="screen" id="screen-live">
+    <div class="session-meta">
+      <span>Source <b id="meta-source">-</b></span>
+      <span>Session <b id="meta-time">00:00</b></span>
+      <span>Codes <b id="meta-codes">not read</b></span>
+    </div>
+    <div class="grid" id="live-grid"></div>
+    <div class="actions">
+      <button class="btn" id="btn-scan">Read fault codes</button>
+      <button class="btn btn--ghost" id="btn-stop">Disconnect</button>
+    </div>
+    <p class="note" id="live-note">Live values refresh about once a second.</p>
+  </section>
+
+  <section class="screen" id="screen-codes">
+    <div id="codes-list">
+      <div class="empty">No codes read yet. Connect and tap "Read fault codes".</div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btn-rescan">Read again</button>
+      <button class="btn btn--ghost" id="btn-to-report">Build report</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-report">
+    <div id="report-preview" class="report">
+      <h1>Session report</h1>
+      <p class="sub">Connect to the car or start the simulator, then the report builds itself.</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn--primary" id="btn-print">Print or save PDF</button>
+      <button class="btn" id="btn-share">Share</button>
+      <button class="btn btn--ghost" id="btn-download">Download report</button>
+    </div>
+    <p class="note">The PDF is made by your phone's print dialog: choose "Save as PDF" there.</p>
+  </section>
+
+</main>
+
+<nav class="tabs" aria-label="Screens">
+  <button class="tab is-active" data-screen="connect">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7V4h6v3"/><path d="M7 7h10l1.6 4H5.4L7 7z"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M7 17v3M17 17v3"/></svg>
+    Connect
+  </button>
+  <button class="tab" data-screen="live">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 1 9-9"/><path d="M12 12l4-3"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+    Live
+  </button>
+  <button class="tab" data-screen="codes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.3 2.6 17.6A1.9 1.9 0 0 0 4.3 20.5h15.4a1.9 1.9 0 0 0 1.7-2.9L13.7 4.3a1.9 1.9 0 0 0-3.4 0z"/><path d="M12 9v4"/><circle cx="12" cy="16.4" r="1" fill="currentColor" stroke="none"/></svg>
+    Codes
+  </button>
+  <button class="tab" data-screen="report">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+    Report
+  </button>
+</nav>
+
+<footer class="credit">
+  <span class="ar" lang="ar" dir="rtl">تم التصميم بواسطه مهندس محمد عادل</span>
+  <span class="en">Designed by Eng. Mohamed Adel</span>
+</footer>
+
+<div id="report-print" class="print-only"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
